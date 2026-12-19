@@ -234,6 +234,22 @@
   .select-card[data-id="d07"] { --accent: #27ae60; --accent-glow: rgba(39, 174, 96, 0.4); }
   .select-card[data-id="d11"] { --accent: #f1c40f; --accent-glow: rgba(241, 196, 15, 0.4); }
 
+  /* ====== НОВОГОДНЯЯ ГИРЛЯНДА (СТИЛИ) ====== */
+  #nyGarland { position: fixed; top: 0; left: 0; width: 100%; height: 70px; z-index: 9998; pointer-events: none; }
+  #nyGarland svg { width: 100%; height: 100%; display: block; }
+  .ny-wire { fill: none; stroke: #1a2028; stroke-width: 2; }
+  .ny-bulb { pointer-events: auto; cursor: pointer; transition: opacity 0.25s ease, transform 0.2s ease; transform-box: fill-box; transform-origin: center; }
+  .ny-bulb:hover { transform: scale(1.25); }
+  .ny-bulb.pop { opacity: 0; transform: scale(0.1); pointer-events: none; }
+  .ny-bulb-glow { pointer-events: none; transition: opacity 0.3s ease; }
+  .ny-bulb.pop + .ny-bulb-glow, .ny-bulb-glow.pop { opacity: 0 !important; }
+  #nyFixer { position: fixed; top: 0; left: 0; width: 100%; height: 70px; z-index: 9999; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; }
+  #nyFixer.active { opacity: 1; }
+  .ny-fixer-body { position: absolute; top: 14px; font-size: 34px; line-height: 1; filter: drop-shadow(0 0 10px rgba(255,220,120,0.9)); animation: nyFixerBob 1.2s ease-in-out infinite alternate; }
+  @keyframes nyFixerBob { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-6px) rotate(4deg); } }
+  .ny-fixer-bubble { position: absolute; top: 46px; background: rgba(10,12,16,0.95); border: 1px solid var(--border, #2a3441); border-left: 3px solid #f1c40f; color: #e8eef4; font-family: "Roboto Mono", monospace; font-size: 0.72rem; letter-spacing: 1px; padding: 6px 12px; border-radius: 4px; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,0.7); opacity: 0; transform: translateY(6px); transition: opacity 0.3s ease, transform 0.3s ease; }
+  .ny-fixer-bubble.show { opacity: 1; transform: translateY(0); }
+
   @media (max-width: 800px) { 
     .layout { flex-direction: column; } 
     aside { width: 100%; height: auto; max-height: 180px; border-right: none; border-bottom: 1px solid var(--border); } 
@@ -262,11 +278,14 @@
     .header-info { display: none; } 
     .selection-grid { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
     .card-name { font-size: 0.8rem; }
+    #nyGarland, #nyFixer { height: 46px; }
+    .ny-fixer-body { font-size: 24px; top: 6px; }
+    .ny-fixer-bubble { font-size: 0.62rem; top: 30px; padding: 4px 8px; }
   }
 </style>
 </head>
 <body>
-<header>
+  <header>
   <div class="header-left">
     <div class="header-logo-container" onclick="showMonokuma()"><img src="logo.png" alt="Герб Академии" class="header-logo"></div>
     <div class="header-text">
@@ -284,6 +303,11 @@
     </div>
   </div>
 </header>
+
+<!-- ====== НОВОГОДНЯЯ ГИРЛЯНДА (РАЗМЕТКА) ====== -->
+<div id="nyGarland" aria-hidden="true"><svg id="nyGarlandSvg" preserveAspectRatio="none"></svg></div>
+<div id="nyFixer" aria-hidden="true"></div>
+
 <div class="layout">
   <aside>
     <div class="aside-header"><h2>Оглавление архива</h2></div>
@@ -319,7 +343,7 @@
     </div>
   </aside>
   <main id="main-content">
-       <!-- ЭКРАН ВЫБОРА -->
+        <!-- ЭКРАН ВЫБОРА -->
     <div class="welcome-screen" id="welcomeScreen">
       <div class="welcome-title">Выберите дело</div>
       <div class="selection-grid">
@@ -806,7 +830,6 @@
     });
     text = text.replace(/ \| $/, "\n");
     
-    // Убрали имя автора
     text += "———————————————————————\n\n";
 
     const offTab = dossier.querySelector('.tab-content[id$="-off"]');
@@ -987,6 +1010,213 @@
     playNextLine();
     debateLoop = setInterval(playNextLine, 4000);
   }
+</script>
+
+<script>
+(function () {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("nyGarlandSvg");
+  const fixerLayer = document.getElementById("nyFixer");
+
+  const PALETTE = ["#ff3b3b","#ffd23b","#3bff6e","#3bc9ff","#b56bff","#ff8a3b"];
+  const FIXER_LINES = [
+    "НЕ ССАТЬ! Чиним лампочки...",
+    "Монокума не одобряет темноту. Восстанавливаю.",
+    "Пип-пип! Гирлянда снова в строю!",
+    "Не трогай провод, я сам. Ещё пара секунд.",
+    "Отчаяние без гирлянды — это скучно. Готово!",
+    "Лампочки целы. Надежда сияет ярче!"
+  ];
+
+  let bulbs = [];
+  let width = 0, height = 70;
+  let lastColorShift = 0, colorOffset = 0;
+  let repairTimer = null, fixerToken = 0;
+
+  function buildGarland() {
+    width = window.innerWidth;
+    height = window.innerWidth <= 800 ? 46 : 70;
+    svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    svg.innerHTML = "";
+    bulbs = [];
+
+    const segments = Math.max(6, Math.round(width / 140));
+    const segW = width / segments;
+    const sag = height * 0.55;
+
+    const pts = [];
+    for (let i = 0; i <= segments; i++) {
+      const x = i * segW;
+      const y = 8 + (i % 2 === 0 ? 0 : sag);
+      pts.push({ x, y });
+    }
+    let pathD = `M ${pts[0].x} ${pts[0].y}`;
+    for (let i = 1; i < pts.length; i++) {
+      const p0 = pts[i - 1], p1 = pts[i];
+      const midX = (p0.x + p1.x) / 2;
+      pathD += ` Q ${midX} ${Math.max(p0.y, p1.y) + sag * 0.6} ${p1.x} ${p1.y}`;
+    }
+    const wire = document.createElementNS(NS, "path");
+    wire.setAttribute("d", pathD);
+    wire.setAttribute("class", "ny-wire");
+    svg.appendChild(wire);
+
+    const bulbCount = Math.max(8, Math.round(width / 46));
+    for (let i = 0; i < bulbCount; i++) {
+      const t = i / (bulbCount - 1);
+      const x = t * width;
+      const seg = x / segW;
+      const segIdx = Math.floor(seg);
+      const frac = seg - segIdx;
+      const y0 = 8 + (segIdx % 2 === 0 ? 0 : sag);
+      const y1 = 8 + ((segIdx + 1) % 2 === 0 ? 0 : sag);
+      const y = y0 + (y1 - y0) * frac + Math.sin(frac * Math.PI) * sag * 0.5;
+
+      const g = document.createElementNS(NS, "g");
+      g.setAttribute("transform", `translate(${x}, ${y})`);
+
+      const glow = document.createElementNS(NS, "circle");
+      glow.setAttribute("r", "9");
+      glow.setAttribute("cy", "10");
+      glow.setAttribute("class", "ny-bulb-glow");
+      glow.setAttribute("fill", PALETTE[i % PALETTE.length]);
+      glow.setAttribute("opacity", "0.35");
+      glow.style.filter = "blur(4px)";
+
+      const bulb = document.createElementNS(NS, "ellipse");
+      bulb.setAttribute("cx", "0");
+      bulb.setAttribute("cy", "10");
+      bulb.setAttribute("rx", "4.5");
+      bulb.setAttribute("ry", "6.5");
+      bulb.setAttribute("class", "ny-bulb");
+      bulb.setAttribute("fill", PALETTE[i % PALETTE.length]);
+      bulb.dataset.colorIndex = i % PALETTE.length;
+
+      const cap = document.createElementNS(NS, "rect");
+      cap.setAttribute("x", "-2.5");
+      cap.setAttribute("y", "2");
+      cap.setAttribute("width", "5");
+      cap.setAttribute("height", "3");
+      cap.setAttribute("fill", "#2a3441");
+
+      g.appendChild(glow);
+      g.appendChild(cap);
+      g.appendChild(bulb);
+      svg.appendChild(g);
+
+      bulbs.push({ el: bulb, glow, colorIndex: i % PALETTE.length, alive: true });
+      bulb.addEventListener("click", (ev) => { ev.stopPropagation(); popBulb(i); });
+    }
+  }
+
+  function popBulb(index) {
+    const b = bulbs[index];
+    if (!b || !b.alive) return;
+    b.alive = false;
+    b.el.classList.add("pop");
+    b.glow.classList.add("pop");
+
+    const spark = document.createElementNS(NS, "circle");
+    spark.setAttribute("cx", b.el.getAttribute("cx"));
+    spark.setAttribute("cy", b.el.getAttribute("cy"));
+    spark.setAttribute("r", "10");
+    spark.setAttribute("fill", "#fff");
+    spark.setAttribute("opacity", "0.9");
+    b.el.parentNode.appendChild(spark);
+    setTimeout(() => { spark.setAttribute("opacity", "0"); spark.setAttribute("r", "22"); }, 10);
+    setTimeout(() => spark.remove(), 320);
+
+    scheduleRepair();
+  }
+
+  function scheduleRepair() {
+    if (repairTimer) return;
+    repairTimer = setTimeout(() => { repairTimer = null; sendFixer(); }, 10000);
+  }
+
+  function sendFixer() {
+    if (!bulbs.some(b => !b.alive)) return;
+    const token = ++fixerToken;
+    const startX = -60, endX = window.innerWidth + 60;
+
+    fixerLayer.innerHTML = "";
+    const body = document.createElement("div");
+    body.className = "ny-fixer-body";
+    body.textContent = "🐻🔧";
+    body.style.left = startX + "px";
+
+    const bubble = document.createElement("div");
+    bubble.className = "ny-fixer-bubble";
+    bubble.textContent = FIXER_LINES[Math.floor(Math.random() * FIXER_LINES.length)];
+    bubble.style.left = startX + "px";
+
+    fixerLayer.appendChild(body);
+    fixerLayer.appendChild(bubble);
+    fixerLayer.classList.add("active");
+    requestAnimationFrame(() => bubble.classList.add("show"));
+
+    const duration = 3200;
+    const t0 = performance.now();
+    function step(now) {
+      if (token !== fixerToken) return;
+      const t = Math.min(1, (now - t0) / duration);
+      const x = startX + (endX - startX) * t;
+      body.style.left = x + "px";
+      bubble.style.left = Math.max(10, Math.min(window.innerWidth - bubble.offsetWidth - 10, x - 60)) + "px";
+
+      if (t >= 0.5 && !body.dataset.fixed) {
+        body.dataset.fixed = "1";
+        bulbs.forEach(b => {
+          if (!b.alive) { b.alive = true; b.el.classList.remove("pop"); b.glow.classList.remove("pop"); }
+        });
+        bubble.textContent = "Пип-пип! Готово! 🎄";
+      }
+      if (t < 1) requestAnimationFrame(step);
+      else {
+        bubble.classList.remove("show");
+        setTimeout(() => {
+          if (token !== fixerToken) return;
+          fixerLayer.classList.remove("active");
+          fixerLayer.innerHTML = "";
+        }, 500);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  function tickColors(now) {
+    if (now - lastColorShift > 180) {
+      lastColorShift = now;
+      colorOffset = (colorOffset + 1) % PALETTE.length;
+      bulbs.forEach(b => {
+        if (!b.alive) return;
+        const cIdx = (b.colorIndex + colorOffset) % PALETTE.length;
+        b.el.setAttribute("fill", PALETTE[cIdx]);
+        b.glow.setAttribute("fill", PALETTE[cIdx]);
+      });
+    }
+    requestAnimationFrame(tickColors);
+  }
+
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      const hadBroken = bulbs.some(b => !b.alive);
+      buildGarland();
+      if (hadBroken) scheduleRepair();
+    }, 200);
+  });
+
+  function init() {
+    buildGarland();
+    lastColorShift = performance.now();
+    requestAnimationFrame(tickColors);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
 </script>
 
 </body>
