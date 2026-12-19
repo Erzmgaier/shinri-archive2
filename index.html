@@ -1028,11 +1028,20 @@
     "Отчаяние без гирлянды — это скучно. Готово!",
     "Лампочки целы. Надежда сияет ярче!"
   ];
+  const MANY_LINES = [
+    "Ну и нахуй столько лампочек лопать?!",
+    "Ты ебанутый? Я чинить заебался!",
+    "Да блять, это саботаж какой-то!",
+    "Ещё одна — и я сваливаю к хуям!",
+    "Твою мать, я не бесконечный ремонтник!",
+    "Хватит лопать! Я не железный, блядь!"
+  ];
 
   let bulbs = [];
   let width = 0, height = 70;
   let lastColorShift = 0, colorOffset = 0;
   let repairTimer = null, fixerToken = 0;
+  let totalBrokenInSession = 0;
 
   function buildGarland() {
     width = window.innerWidth;
@@ -1116,6 +1125,7 @@
     b.alive = false;
     b.el.classList.add("pop");
     b.glow.classList.add("pop");
+    totalBrokenInSession++;
 
     const spark = document.createElementNS(NS, "circle");
     spark.setAttribute("cx", b.el.getAttribute("cx"));
@@ -1132,7 +1142,7 @@
 
   function scheduleRepair() {
     if (repairTimer) return;
-    repairTimer = setTimeout(() => { repairTimer = null; sendFixer(); }, 10000);
+    repairTimer = setTimeout(() => { repairTimer = null; sendFixer(); }, 8000);
   }
 
   function sendFixer() {
@@ -1158,9 +1168,9 @@
     let phase = "travel";
     let phaseStart = performance.now();
     let fromX = -60;
-    const travelSpeed = 0.55;
-    const dwellTime = 1800;
-    const resumeDelay = 350;
+    const travelSpeed = 1.2;
+    const dwellTime = 1600;
+    const resumeDelay = 300;
 
     function step(now) {
       if (token !== fixerToken) return;
@@ -1170,7 +1180,7 @@
       if (phase === "travel") {
         const dist = targetX - fromX;
         const t = (now - phaseStart) / 1000;
-        const x = fromX + Math.sign(dist) * Math.min(Math.abs(dist), travelSpeed * 60 * t);
+        const x = fromX + Math.sign(dist) * Math.min(Math.abs(dist), travelSpeed * 100 * t);
         body.style.left = x + "px";
         bubble.style.left = Math.max(10, Math.min(window.innerWidth - bubble.offsetWidth - 10, x - 60)) + "px";
 
@@ -1179,7 +1189,9 @@
           bubble.style.left = Math.max(10, Math.min(window.innerWidth - bubble.offsetWidth - 10, targetX - 60)) + "px";
           phase = "dwell";
           phaseStart = now;
-          bubble.textContent = "Сейчас починю...";
+          bubble.textContent = (totalBrokenInSession >= 3 && Math.random() < 0.5)
+            ? MANY_LINES[Math.floor(Math.random() * MANY_LINES.length)]
+            : "Сейчас починю...";
         }
       } else if (phase === "dwell") {
         if (now - phaseStart >= dwellTime) {
@@ -1190,12 +1202,16 @@
           }
           current++;
           if (current >= broken.length) {
-            bubble.textContent = "Пип-пип! Готово! 🎄";
+            bubble.textContent = (totalBrokenInSession >= 3 && Math.random() < 0.4)
+              ? "Всё, блять, сделал! Больше не лопай!"
+              : "Пип-пип! Готово! 🎄";
             phase = "leave";
             phaseStart = now;
             fromX = targetX;
           } else {
-            bubble.textContent = "Ещё одна...";
+            bubble.textContent = (totalBrokenInSession >= 3 && Math.random() < 0.5)
+              ? MANY_LINES[Math.floor(Math.random() * MANY_LINES.length)]
+              : "Ещё одна...";
             phase = "resume";
             phaseStart = now;
             fromX = targetX;
@@ -1207,16 +1223,17 @@
           phaseStart = now;
         }
       } else if (phase === "leave") {
-        const x = fromX + (window.innerWidth + 60 - fromX) * Math.min(1, (now - phaseStart) / 2000);
+        const x = fromX + (window.innerWidth + 80 - fromX) * Math.min(1, (now - phaseStart) / 1200);
         body.style.left = x + "px";
         bubble.style.left = Math.max(10, Math.min(window.innerWidth - bubble.offsetWidth - 10, x - 60)) + "px";
-        if (x >= window.innerWidth + 50) {
+        if (x >= window.innerWidth + 60) {
           bubble.classList.remove("show");
           setTimeout(() => {
             if (token !== fixerToken) return;
             fixerLayer.classList.remove("active");
             fixerLayer.innerHTML = "";
-          }, 500);
+            totalBrokenInSession = 0;
+          }, 400);
           return;
         }
       }
