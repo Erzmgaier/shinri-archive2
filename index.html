@@ -1042,6 +1042,9 @@
   let lastColorShift = 0, colorOffset = 0;
   let repairTimer = null, fixerToken = 0;
   let totalBrokenInSession = 0;
+  let fixerBusy = false;
+  let queue = [];
+  let fixerStartSide = 1;
 
   function buildGarland() {
     width = window.innerWidth;
@@ -1137,47 +1140,84 @@
     setTimeout(() => { spark.setAttribute("opacity", "0"); spark.setAttribute("r", "22"); }, 10);
     setTimeout(() => spark.remove(), 320);
 
-    scheduleRepair();
+    if (fixerBusy) {
+      if (!queue.some(q => q.b === b)) {
+        queue.push({ b: b, i: index });
+      }
+      if (Math.random() < 0.4) {
+        const bubble = fixerLayer.querySelector(".ny-fixer-bubble");
+        if (bubble) {
+          bubble.textContent = MANY_LINES[Math.floor(Math.random() * MANY_LINES.length)];
+          bubble.classList.add("show");
+        }
+      }
+    } else {
+      scheduleRepair();
+    }
   }
 
   function scheduleRepair() {
-    if (repairTimer) return;
-    repairTimer = setTimeout(() => { repairTimer = null; sendFixer(); }, 8000);
+    if (repairTimer || fixerBusy) return;
+    repairTimer = setTimeout(() => { repairTimer = null; sendFixer(); }, 6000);
   }
 
   function sendFixer() {
     const broken = bulbs.map((b, i) => ({ b, i })).filter(o => !o.b.alive);
     if (broken.length === 0) return;
 
+    fixerBusy = true;
     const token = ++fixerToken;
-    fixerLayer.innerHTML = "";
+    fixerStartSide = Math.random() < 0.5 ? 1 : -1;
+    const startX = fixerStartSide === 1 ? -80 : window.innerWidth + 80;
     const body = document.createElement("div");
     body.className = "ny-fixer-body";
     body.textContent = "🐻🔧";
-    body.style.left = "-60px";
+    body.style.left = startX + "px";
+
     const bubble = document.createElement("div");
     bubble.className = "ny-fixer-bubble";
     bubble.textContent = FIXER_LINES[Math.floor(Math.random() * FIXER_LINES.length)];
     bubble.style.left = "10px";
+
+    fixerLayer.innerHTML = "";
     fixerLayer.appendChild(body);
     fixerLayer.appendChild(bubble);
     fixerLayer.classList.add("active");
     requestAnimationFrame(() => bubble.classList.add("show"));
 
-    let current = 0;
+    queue = broken.slice();
     let phase = "travel";
     let phaseStart = performance.now();
-    let fromX = -60;
-    const travelSpeed = 1.2;
-    const dwellTime = 1600;
-    const resumeDelay = 300;
+    let fromX = startX;
+    const travelSpeed = 1.4;
+    const dwellTime = 1400;
+    const resumeDelay = 250;
+
+    function nextTarget() {
+      if (queue.length === 0) return null;
+      let idx = 0;
+      let bestDist = Infinity;
+      for (let k = 0; k < queue.length; k++) {
+        const d = Math.abs(queue[k].b.x - fromX);
+        if (d < bestDist) { bestDist = d; idx = k; }
+      }
+      return queue.splice(idx, 1)[0];
+    }
+
+    let current = nextTarget();
 
     function step(now) {
       if (token !== fixerToken) return;
-      const target = broken[current];
-      const targetX = target.b.x;
 
       if (phase === "travel") {
+        if (!current) {
+          phase = "leave";
+          phaseStart = now;
+          fromX = parseFloat(body.style.left) || fromX;
+          requestAnimationFrame(step);
+          return;
+        }
+        const targetX = current.b.x;
         const dist = targetX - fromX;
         const t = (now - phaseStart) / 1000;
         const x = fromX + Math.sign(dist) * Math.min(Math.abs(dist), travelSpeed * 100 * t);
@@ -1195,26 +1235,27 @@
         }
       } else if (phase === "dwell") {
         if (now - phaseStart >= dwellTime) {
-          if (!target.b.alive) {
-            target.b.alive = true;
-            target.b.el.classList.remove("pop");
-            target.b.glow.classList.remove("pop");
+          if (current && !current.b.alive) {
+            current.b.alive = true;
+            current.b.el.classList.remove("pop");
+            current.b.glow.classList.remove("pop");
           }
-          current++;
-          if (current >= broken.length) {
+          current = nextTarget();
+          fromX = parseFloat(body.style.left) || 0;
+          if (!current) {
             bubble.textContent = (totalBrokenInSession >= 3 && Math.random() < 0.4)
               ? "Всё, блять, сделал! Больше не лопай!"
               : "Пип-пип! Готово! 🎄";
             phase = "leave";
             phaseStart = now;
-            fromX = targetX;
+            fromX = parseFloat(body.style.left) || 0;
           } else {
             bubble.textContent = (totalBrokenInSession >= 3 && Math.random() < 0.5)
               ? MANY_LINES[Math.floor(Math.random() * MANY_LINES.length)]
               : "Ещё одна...";
             phase = "resume";
             phaseStart = now;
-            fromX = targetX;
+            fromX = parseFloat(body.style.left) || 0;
           }
         }
       } else if (phase === "resume") {
@@ -1223,16 +1264,22 @@
           phaseStart = now;
         }
       } else if (phase === "leave") {
-        const x = fromX + (window.innerWidth + 80 - fromX) * Math.min(1, (now - phaseStart) / 1200);
+        const targetX = fixerStartSide === 1 ? window.innerWidth + 100 : -100;
+        const dist = targetX - fromX;
+        const t = (now - phaseStart) / 1000;
+        const x = fromX + Math.sign(dist) * Math.min(Math.abs(dist), travelSpeed * 120 * t);
         body.style.left = x + "px";
         bubble.style.left = Math.max(10, Math.min(window.innerWidth - bubble.offsetWidth - 10, x - 60)) + "px";
-        if (x >= window.innerWidth + 60) {
+
+        if ((dist > 0 && x >= targetX) || (dist < 0 && x <= targetX)) {
           bubble.classList.remove("show");
           setTimeout(() => {
             if (token !== fixerToken) return;
             fixerLayer.classList.remove("active");
             fixerLayer.innerHTML = "";
+            fixerBusy = false;
             totalBrokenInSession = 0;
+            repairTimer = null;
           }, 400);
           return;
         }
@@ -1262,7 +1309,7 @@
     resizeTimer = setTimeout(() => {
       const hadBroken = bulbs.some(b => !b.alive);
       buildGarland();
-      if (hadBroken) scheduleRepair();
+      if (hadBroken && !fixerBusy) scheduleRepair();
     }, 200);
   });
 
