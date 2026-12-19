@@ -235,7 +235,7 @@
   .select-card[data-id="d11"] { --accent: #f1c40f; --accent-glow: rgba(241, 196, 15, 0.4); }
 
   /* ====== НОВОГОДНЯЯ ГИРЛЯНДА (СТИЛИ) ====== */
-  #nyGarland { position: fixed; top: 0; left: 0; width: 100%; height: 70px; z-index: 9998; pointer-events: none; }
+  #nyGarland { position: fixed; top: 118px; left: 0; width: 100%; height: 70px; z-index: 9998; pointer-events: none; }
   #nyGarland svg { width: 100%; height: 100%; display: block; }
   .ny-wire { fill: none; stroke: #1a2028; stroke-width: 2; }
   .ny-bulb { pointer-events: auto; cursor: pointer; transition: opacity 0.25s ease, transform 0.2s ease; transform-box: fill-box; transform-origin: center; }
@@ -243,7 +243,7 @@
   .ny-bulb.pop { opacity: 0; transform: scale(0.1); pointer-events: none; }
   .ny-bulb-glow { pointer-events: none; transition: opacity 0.3s ease; }
   .ny-bulb.pop + .ny-bulb-glow, .ny-bulb-glow.pop { opacity: 0 !important; }
-  #nyFixer { position: fixed; top: 0; left: 0; width: 100%; height: 70px; z-index: 9999; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; }
+  #nyFixer { position: fixed; top: 118px; left: 0; width: 100%; height: 70px; z-index: 9999; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; }
   #nyFixer.active { opacity: 1; }
   .ny-fixer-body { position: absolute; top: 14px; font-size: 34px; line-height: 1; filter: drop-shadow(0 0 10px rgba(255,220,120,0.9)); animation: nyFixerBob 1.2s ease-in-out infinite alternate; }
   @keyframes nyFixerBob { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-6px) rotate(4deg); } }
@@ -278,7 +278,7 @@
     .header-info { display: none; } 
     .selection-grid { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
     .card-name { font-size: 0.8rem; }
-    #nyGarland, #nyFixer { height: 46px; }
+    #nyGarland, #nyFixer { top: 96px; height: 46px; }
     .ny-fixer-body { font-size: 24px; top: 6px; }
     .ny-fixer-bubble { font-size: 0.62rem; top: 30px; padding: 4px 8px; }
   }
@@ -1105,7 +1105,7 @@
       g.appendChild(bulb);
       svg.appendChild(g);
 
-      bulbs.push({ el: bulb, glow, colorIndex: i % PALETTE.length, alive: true });
+      bulbs.push({ el: bulb, glow, colorIndex: i % PALETTE.length, alive: true, x: x });
       bulb.addEventListener("click", (ev) => { ev.stopPropagation(); popBulb(i); });
     }
   }
@@ -1136,51 +1136,91 @@
   }
 
   function sendFixer() {
-    if (!bulbs.some(b => !b.alive)) return;
-    const token = ++fixerToken;
-    const startX = -60, endX = window.innerWidth + 60;
+    const broken = bulbs.map((b, i) => ({ b, i })).filter(o => !o.b.alive);
+    if (broken.length === 0) return;
 
+    const token = ++fixerToken;
     fixerLayer.innerHTML = "";
     const body = document.createElement("div");
     body.className = "ny-fixer-body";
     body.textContent = "🐻🔧";
-    body.style.left = startX + "px";
-
+    body.style.left = "-60px";
     const bubble = document.createElement("div");
     bubble.className = "ny-fixer-bubble";
     bubble.textContent = FIXER_LINES[Math.floor(Math.random() * FIXER_LINES.length)];
-    bubble.style.left = startX + "px";
-
+    bubble.style.left = "10px";
     fixerLayer.appendChild(body);
     fixerLayer.appendChild(bubble);
     fixerLayer.classList.add("active");
     requestAnimationFrame(() => bubble.classList.add("show"));
 
-    const duration = 3200;
-    const t0 = performance.now();
+    let current = 0;
+    let phase = "travel";
+    let phaseStart = performance.now();
+    let fromX = -60;
+    const travelSpeed = 0.55;
+    const dwellTime = 1800;
+    const resumeDelay = 350;
+
     function step(now) {
       if (token !== fixerToken) return;
-      const t = Math.min(1, (now - t0) / duration);
-      const x = startX + (endX - startX) * t;
-      body.style.left = x + "px";
-      bubble.style.left = Math.max(10, Math.min(window.innerWidth - bubble.offsetWidth - 10, x - 60)) + "px";
+      const target = broken[current];
+      const targetX = target.b.x;
 
-      if (t >= 0.5 && !body.dataset.fixed) {
-        body.dataset.fixed = "1";
-        bulbs.forEach(b => {
-          if (!b.alive) { b.alive = true; b.el.classList.remove("pop"); b.glow.classList.remove("pop"); }
-        });
-        bubble.textContent = "Пип-пип! Готово! 🎄";
+      if (phase === "travel") {
+        const dist = targetX - fromX;
+        const t = (now - phaseStart) / 1000;
+        const x = fromX + Math.sign(dist) * Math.min(Math.abs(dist), travelSpeed * 60 * t);
+        body.style.left = x + "px";
+        bubble.style.left = Math.max(10, Math.min(window.innerWidth - bubble.offsetWidth - 10, x - 60)) + "px";
+
+        if ((dist > 0 && x >= targetX) || (dist < 0 && x <= targetX)) {
+          body.style.left = targetX + "px";
+          bubble.style.left = Math.max(10, Math.min(window.innerWidth - bubble.offsetWidth - 10, targetX - 60)) + "px";
+          phase = "dwell";
+          phaseStart = now;
+          bubble.textContent = "Сейчас починю...";
+        }
+      } else if (phase === "dwell") {
+        if (now - phaseStart >= dwellTime) {
+          if (!target.b.alive) {
+            target.b.alive = true;
+            target.b.el.classList.remove("pop");
+            target.b.glow.classList.remove("pop");
+          }
+          current++;
+          if (current >= broken.length) {
+            bubble.textContent = "Пип-пип! Готово! 🎄";
+            phase = "leave";
+            phaseStart = now;
+            fromX = targetX;
+          } else {
+            bubble.textContent = "Ещё одна...";
+            phase = "resume";
+            phaseStart = now;
+            fromX = targetX;
+          }
+        }
+      } else if (phase === "resume") {
+        if (now - phaseStart >= resumeDelay) {
+          phase = "travel";
+          phaseStart = now;
+        }
+      } else if (phase === "leave") {
+        const x = fromX + (window.innerWidth + 60 - fromX) * Math.min(1, (now - phaseStart) / 2000);
+        body.style.left = x + "px";
+        bubble.style.left = Math.max(10, Math.min(window.innerWidth - bubble.offsetWidth - 10, x - 60)) + "px";
+        if (x >= window.innerWidth + 50) {
+          bubble.classList.remove("show");
+          setTimeout(() => {
+            if (token !== fixerToken) return;
+            fixerLayer.classList.remove("active");
+            fixerLayer.innerHTML = "";
+          }, 500);
+          return;
+        }
       }
-      if (t < 1) requestAnimationFrame(step);
-      else {
-        bubble.classList.remove("show");
-        setTimeout(() => {
-          if (token !== fixerToken) return;
-          fixerLayer.classList.remove("active");
-          fixerLayer.innerHTML = "";
-        }, 500);
-      }
+      requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
   }
