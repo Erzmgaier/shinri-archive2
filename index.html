@@ -26,7 +26,8 @@
   ::-webkit-scrollbar-thumb { background: #3a4553; border: 1px solid #1a2028; }
   ::-webkit-scrollbar-thumb:hover { background: var(--dim); }
 
-  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-mono); line-height: 1.6; height: 100vh; display: flex; flex-direction: column; overflow: hidden; position: relative; -webkit-tap-highlight-color: transparent; }
+  html, body { height: auto; min-height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-mono); line-height: 1.6; display: flex; flex-direction: column; overflow: hidden; position: relative; -webkit-tap-highlight-color: transparent; }
   
   body::before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(5, 6, 8, 0.95); background-image: linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px); background-size: 40px 40px; z-index: -2; pointer-events: none; animation: gridMove 30s linear infinite; }
   @keyframes gridMove { 0% { transform: translate(0, 0); } 100% { transform: translate(-40px, -40px); } }
@@ -252,21 +253,27 @@
 
   /* Планшеты и мобилки */
   @media (max-width: 900px) {
-    .layout { flex-direction: column; }
-    aside { width: 100%; height: auto; max-height: 180px; border-right: none; border-bottom: 1px solid var(--border); }
-    .aside-list { display: flex; flex-direction: row; overflow-x: auto; padding: 10px 15px; gap: 10px; white-space: nowrap; -webkit-overflow-scrolling: touch; }
+    html, body { height: auto; min-height: 100%; overflow-y: auto; overflow-x: hidden; }
+    body { display: block; }
+    .layout { display: block; overflow: visible; flex: none; }
+    aside { width: 100%; height: auto; max-height: none; border-right: none; border-bottom: 1px solid var(--border); }
+    .aside-header { padding: 10px 15px; }
+    .aside-list { display: flex; flex-direction: row; overflow-x: auto; padding: 8px 12px; gap: 8px; white-space: nowrap; -webkit-overflow-scrolling: touch; }
     .aside-list li { margin-bottom: 0; padding: 0; flex-shrink: 0; }
     .nav-category { display: none; }
     .nav-btn { padding: 8px 12px; flex-direction: row; gap: 8px; width: auto; background: rgba(255,255,255,0.05); border: 1px solid var(--border); }
     .nav-btn.active { border-left-width: 1px; }
     .nav-icon { width: 24px; height: 24px; font-size: 0.8rem; border: none; background: transparent; }
     .aside-footer { display: none; }
-    main { padding: 15px; }
-    .dossier-wrapper { height: calc(100vh - 30px); }
+    main { padding: 15px; display: block; overflow: visible; }
+    .dossier-wrapper { height: auto; min-height: 0; overflow: visible; }
+    .dossier-content-area { overflow: visible; }
+    .tab-content { overflow: visible; padding-right: 0; }
     .dossier-header-card { flex-direction: column; align-items: center; text-align: center; padding: 20px; }
     .dossier-quote { border-left: none; border-top: 1px dashed var(--border); padding: 10px 0; }
     .dossier-tags { justify-content: center; }
     .dossier-content-area { padding: 20px; }
+    .welcome-screen { height: auto; padding: 20px 0; }
     .vn-monokuma { height: 220px; left: -20px; bottom: 180px; }
     .vn-nagito { height: 240px; right: -20px; bottom: 160px; }
     .vn-dialog-box { width: 95%; margin-bottom: 20px; }
