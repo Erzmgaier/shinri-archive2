@@ -26,8 +26,8 @@
   ::-webkit-scrollbar-thumb { background: #3a4553; border: 1px solid #1a2028; }
   ::-webkit-scrollbar-thumb:hover { background: var(--dim); }
 
-  html, body { height: auto; min-height: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-mono); line-height: 1.6; display: flex; flex-direction: column; overflow: hidden; position: relative; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-mono); line-height: 1.6; height: 100vh; display: flex; flex-direction: column; overflow: hidden; position: relative; -webkit-tap-highlight-color: transparent; }
   
   body::before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(5, 6, 8, 0.95); background-image: linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px); background-size: 40px 40px; z-index: -2; pointer-events: none; animation: gridMove 30s linear infinite; }
   @keyframes gridMove { 0% { transform: translate(0, 0); } 100% { transform: translate(-40px, -40px); } }
@@ -314,16 +314,16 @@
     .card-name { font-size: 0.75rem; padding: 8px 4px; }
   }
 
-  /* Гирлянда на мобилках: не перекрывает заголовок, опускаем ниже */
+  /* Гирлянда на мобилках: не fixed, а в потоке, чтобы не плавала */
   @media (max-width: 900px) {
-    #nyGarland { top: 162px; height: 46px; }
-    #nyFixer { top: 162px; height: 46px; }
+    #nyGarland { position: relative; top: auto; left: auto; width: 100%; height: 46px; z-index: 9998; }
+    #nyFixer { position: relative; top: auto; left: auto; width: 100%; height: 46px; z-index: 9999; }
     .ny-fixer-body { font-size: 24px; top: 6px; }
     .ny-fixer-bubble { font-size: 0.62rem; top: 30px; padding: 4px 8px; }
   }
   @media (max-width: 600px) {
-    #nyGarland { top: 132px; height: 40px; }
-    #nyFixer { top: 132px; height: 40px; }
+    #nyGarland { height: 40px; }
+    #nyFixer { height: 40px; }
     .ny-fixer-body { font-size: 20px; top: 4px; }
     .ny-fixer-bubble { font-size: 0.58rem; top: 26px; padding: 3px 6px; max-width: calc(100vw - 16px); }
   }
