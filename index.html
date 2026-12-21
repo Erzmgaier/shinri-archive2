@@ -250,46 +250,45 @@
   .ny-fixer-bubble { position: absolute; top: 46px; background: rgba(10,12,16,0.95); border: 1px solid var(--border, #2a3441); border-left: 3px solid #f1c40f; color: #e8eef4; font-family: "Roboto Mono", monospace; font-size: 0.72rem; letter-spacing: 1px; padding: 6px 12px; border-radius: 4px; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,0.7); opacity: 0; transform: translateY(6px); transition: opacity 0.3s ease, transform 0.3s ease; max-width: calc(100vw - 20px); overflow: hidden; text-overflow: ellipsis; }
   .ny-fixer-bubble.show { opacity: 1; transform: translateY(0); }
 
-  @media (max-width: 800px) { 
-    .layout { flex-direction: column; } 
-    aside { width: 100%; height: auto; max-height: 180px; border-right: none; border-bottom: 1px solid var(--border); } 
-    .aside-list { display: flex; flex-direction: row; overflow-x: auto; padding: 10px 15px; gap: 10px; white-space: nowrap; -webkit-overflow-scrolling: touch; } 
-    .aside-list li { margin-bottom: 0; padding: 0; flex-shrink: 0; } 
-    .nav-category { display: none; } 
-    .nav-btn { padding: 8px 12px; flex-direction: row; gap: 8px; width: auto; background: rgba(255,255,255,0.05); border: 1px solid var(--border); } 
-    .nav-btn.active { border-left-width: 1px; } 
-    .nav-icon { width: 24px; height: 24px; font-size: 0.8rem; border: none; background: transparent; } 
-    .aside-footer { display: none; } 
-    main { padding: 15px; } 
-    .dossier-wrapper { height: calc(100vh - 30px); } 
-    .dossier-header-card { flex-direction: column; align-items: center; text-align: center; padding: 20px; } 
+  /* Планшеты и мобилки */
+  @media (max-width: 900px) {
+    .layout { flex-direction: column; }
+    aside { width: 100%; height: auto; max-height: 180px; border-right: none; border-bottom: 1px solid var(--border); }
+    .aside-list { display: flex; flex-direction: row; overflow-x: auto; padding: 10px 15px; gap: 10px; white-space: nowrap; -webkit-overflow-scrolling: touch; }
+    .aside-list li { margin-bottom: 0; padding: 0; flex-shrink: 0; }
+    .nav-category { display: none; }
+    .nav-btn { padding: 8px 12px; flex-direction: row; gap: 8px; width: auto; background: rgba(255,255,255,0.05); border: 1px solid var(--border); }
+    .nav-btn.active { border-left-width: 1px; }
+    .nav-icon { width: 24px; height: 24px; font-size: 0.8rem; border: none; background: transparent; }
+    .aside-footer { display: none; }
+    main { padding: 15px; }
+    .dossier-wrapper { height: calc(100vh - 30px); }
+    .dossier-header-card { flex-direction: column; align-items: center; text-align: center; padding: 20px; }
     .dossier-quote { border-left: none; border-top: 1px dashed var(--border); padding: 10px 0; }
     .dossier-tags { justify-content: center; }
-    .dossier-content-area { padding: 20px; } 
-    .vn-monokuma { height: 220px; left: -20px; bottom: 180px; } 
-    .vn-nagito { height: 240px; right: -20px; bottom: 160px; } 
-    .vn-dialog-box { width: 95%; margin-bottom: 20px; } 
-    .vn-text-content { font-size: 0.95rem; padding: 20px; min-height: 100px; } 
-    .vn-name-tag { font-size: 0.8rem; padding: 4px 15px; top: -14px; left: 10px; } 
-    .vn-choices { padding: 0 15px 15px 15px; gap: 10px; } 
-    .vn-choice-btn { font-size: 0.8rem; padding: 8px 15px; } 
-    .changelog-content { padding: 20px; } 
+    .dossier-content-area { padding: 20px; }
+    .vn-monokuma { height: 220px; left: -20px; bottom: 180px; }
+    .vn-nagito { height: 240px; right: -20px; bottom: 160px; }
+    .vn-dialog-box { width: 95%; margin-bottom: 20px; }
+    .vn-text-content { font-size: 0.95rem; padding: 20px; min-height: 100px; }
+    .vn-name-tag { font-size: 0.8rem; padding: 4px 15px; top: -14px; left: 10px; }
+    .vn-choices { padding: 0 15px 15px 15px; gap: 10px; }
+    .vn-choice-btn { font-size: 0.8rem; padding: 8px 15px; }
+    .changelog-content { padding: 20px; }
     .changelog-header h3 { font-size: 1rem; }
-    .header-info { display: none; } 
+    .header-info { display: none; }
     .selection-grid { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
     .card-name { font-size: 0.8rem; }
-    #nyGarland, #nyFixer { top: 96px; height: 46px; }
-    .ny-fixer-body { font-size: 24px; top: 6px; }
-    .ny-fixer-bubble { font-size: 0.62rem; top: 30px; padding: 4px 8px; }
   }
 
-  @media (max-width: 480px) {
+  /* Телефоны */
+  @media (max-width: 600px) {
     header { padding: 12px 15px; }
-    .header-logo-container { width: 44px; height: 44px; }
+    .header-logo-container { width: 46px; height: 46px; }
     .header-text h1 { font-size: 1.1rem; letter-spacing: 4px; }
     .header-text p { font-size: 0.6rem; letter-spacing: 2px; }
     .aside-list { padding: 8px 10px; gap: 8px; }
-    .nav-btn { padding: 6px 10px; font-size: 0.8rem; }
+    .nav-btn { padding: 6px 10px; }
     .nav-btn .name { font-size: 0.8rem; }
     .nav-btn .num { font-size: 0.55rem; }
     .nav-icon { width: 20px; height: 20px; font-size: 0.7rem; }
@@ -306,7 +305,18 @@
     .selection-grid { grid-template-columns: 1fr; gap: 12px; padding: 10px; }
     .select-card { height: 150px; }
     .card-name { font-size: 0.75rem; padding: 8px 4px; }
-    #nyGarland, #nyFixer { top: 76px; height: 40px; }
+  }
+
+  /* Гирлянда на мобилках: не перекрывает заголовок, опускаем ниже */
+  @media (max-width: 900px) {
+    #nyGarland { top: 162px; height: 46px; }
+    #nyFixer { top: 162px; height: 46px; }
+    .ny-fixer-body { font-size: 24px; top: 6px; }
+    .ny-fixer-bubble { font-size: 0.62rem; top: 30px; padding: 4px 8px; }
+  }
+  @media (max-width: 600px) {
+    #nyGarland { top: 132px; height: 40px; }
+    #nyFixer { top: 132px; height: 40px; }
     .ny-fixer-body { font-size: 20px; top: 4px; }
     .ny-fixer-bubble { font-size: 0.58rem; top: 26px; padding: 3px 6px; max-width: calc(100vw - 16px); }
   }
@@ -314,6 +324,64 @@
 </head>
 <body>
   <header>
+  <div class="header-left">
+    <div class="header-logo-container" onclick="showMonokuma()"><img src="logo.png" alt="Герб Академии" class="header-logo"></div>
+    <div class="header-text">
+      <h1>Архив личных дел</h1>
+      <p>Академия «Пик Надежды» · Служба Безопасности</p>
+    </div>
+  </div>
+  <div class="header-info">
+    <div class="info-row">
+      <div class="info-item"><span class="info-label">ДОСТУП:</span> <span class="info-value">S-2</span></div>
+      <div class="info-item"><span class="info-label">СЕАНС:</span> <span class="info-value">#8492</span></div>
+    </div>
+    <div class="info-row">
+      <div class="info-item"><span class="info-label">ВРЕМЯ:</span> <span class="time-value" id="sysClock">00:00:00</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ====== НОВОГОДНЯЯ ГИРЛЯНДА (РАЗМЕТКА) ====== -->
+<div id="nyGarland" aria-hidden="true"><svg id="nyGarlandSvg" preserveAspectRatio="none"></svg></div>
+<div id="nyFixer" aria-hidden="true"></div>
+
+<div class="layout">
+  <aside>
+    <div class="aside-header"><h2>Оглавление архива</h2></div>
+    <ul class="aside-list">
+      <li class="nav-category">Работы Erzmagier</li>
+      
+      <li><button class="nav-btn" data-color="#d4e1e8" onclick="openDossier('d01', this)"><div class="nav-icon">✒️</div><div class="nav-info"><span class="num">№01-Ш</span><span class="name">Шуичи Сайхара</span></div></button></li>
+      <li><button class="nav-btn" data-color="#9b59b6" onclick="openDossier('d03', this)"><div class="nav-icon">🎭</div><div class="nav-info"><span class="num">№03-К</span><span class="name">Кокичи Ома</span></div></button></li>
+      <li><button class="nav-btn" data-color="#8b5a2b" onclick="openDossier('d04', this)"><div class="nav-icon">⚙️</div><div class="nav-info"><span class="num">№04-К</span><span class="name">Джатаро Кемури</span></div></button></li>
+      <li><button class="nav-btn" data-color="#27ae60" onclick="openDossier('d07', this)"><div class="nav-icon">🧭</div><div class="nav-info"><span class="num">№07-А</span><span class="name">Рантаро Амами</span></div></button></li>
+
+      <li class="nav-category">Работы fialka</li>
+      
+      <li><button class="nav-btn" data-color="#f1c40f" onclick="openDossier('d11', this)"><div class="nav-icon">🏹</div><div class="nav-info"><span class="num">№11-Х</span><span class="name">Маки Харукава</span></div></button></li>
+      
+      <li class="nav-category" style="margin-top: 15px; border-top: 1px solid var(--border); padding-top: 15px;">Служебные записи</li>
+      
+      <li><button class="nav-btn" data-color="#f1c40f" onclick="openDossier('d-tech', this)"><div class="nav-icon">🚧</div><div class="nav-info"><span class="num">T-00</span><span class="name">Тех. работы</span></div></button></li>
+    </ul>
+
+    <div id="backBtnContainer" style="padding: 15px; display: none;">
+      <button class="nav-btn" onclick="showWelcomeScreen()" style="border: 1px dashed var(--border); justify-content: center; color: var(--dim);">
+        <div class="nav-icon" style="font-size: 0.9rem;">↩️</div>
+        <div class="nav-info">
+          <span class="name" style="font-size: 0.8rem;">Вернуться в архив</span>
+        </div>
+      </button>
+    </div>
+
+    <div class="aside-footer">
+      <div class="status"><div class="status-dot"></div> Система активна <span class="hidden-changelog-btn" onclick="toggleChangelog(true)" title="Логи"></span></div>
+      <div>Уровень доступа: S-2<br>Зашифровано: AES-256</div>
+    </div>
+  </aside>
+  <main id="main-content">
+    <header>
   <div class="header-left">
     <div class="header-logo-container" onclick="showMonokuma()"><img src="logo.png" alt="Герб Академии" class="header-logo"></div>
     <div class="header-text">
