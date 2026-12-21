@@ -302,8 +302,8 @@
     .block-text, .lore-text { font-size: 0.88rem; line-height: 1.7; }
     .gear-grid { grid-template-columns: 1fr; }
     .welcome-title { font-size: 1.4rem; letter-spacing: 4px; margin-bottom: 25px; }
-    .selection-grid { grid-template-columns: 1fr; gap: 12px; padding: 10px; }
-    .select-card { height: 150px; }
+    .selection-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 10px; }
+    .select-card { height: 140px; }
     .card-name { font-size: 0.75rem; padding: 8px 4px; }
   }
 
@@ -324,64 +324,6 @@
 </head>
 <body>
   <header>
-  <div class="header-left">
-    <div class="header-logo-container" onclick="showMonokuma()"><img src="logo.png" alt="Герб Академии" class="header-logo"></div>
-    <div class="header-text">
-      <h1>Архив личных дел</h1>
-      <p>Академия «Пик Надежды» · Служба Безопасности</p>
-    </div>
-  </div>
-  <div class="header-info">
-    <div class="info-row">
-      <div class="info-item"><span class="info-label">ДОСТУП:</span> <span class="info-value">S-2</span></div>
-      <div class="info-item"><span class="info-label">СЕАНС:</span> <span class="info-value">#8492</span></div>
-    </div>
-    <div class="info-row">
-      <div class="info-item"><span class="info-label">ВРЕМЯ:</span> <span class="time-value" id="sysClock">00:00:00</span></div>
-    </div>
-  </div>
-</header>
-
-<!-- ====== НОВОГОДНЯЯ ГИРЛЯНДА (РАЗМЕТКА) ====== -->
-<div id="nyGarland" aria-hidden="true"><svg id="nyGarlandSvg" preserveAspectRatio="none"></svg></div>
-<div id="nyFixer" aria-hidden="true"></div>
-
-<div class="layout">
-  <aside>
-    <div class="aside-header"><h2>Оглавление архива</h2></div>
-    <ul class="aside-list">
-      <li class="nav-category">Работы Erzmagier</li>
-      
-      <li><button class="nav-btn" data-color="#d4e1e8" onclick="openDossier('d01', this)"><div class="nav-icon">✒️</div><div class="nav-info"><span class="num">№01-Ш</span><span class="name">Шуичи Сайхара</span></div></button></li>
-      <li><button class="nav-btn" data-color="#9b59b6" onclick="openDossier('d03', this)"><div class="nav-icon">🎭</div><div class="nav-info"><span class="num">№03-К</span><span class="name">Кокичи Ома</span></div></button></li>
-      <li><button class="nav-btn" data-color="#8b5a2b" onclick="openDossier('d04', this)"><div class="nav-icon">⚙️</div><div class="nav-info"><span class="num">№04-К</span><span class="name">Джатаро Кемури</span></div></button></li>
-      <li><button class="nav-btn" data-color="#27ae60" onclick="openDossier('d07', this)"><div class="nav-icon">🧭</div><div class="nav-info"><span class="num">№07-А</span><span class="name">Рантаро Амами</span></div></button></li>
-
-      <li class="nav-category">Работы fialka</li>
-      
-      <li><button class="nav-btn" data-color="#f1c40f" onclick="openDossier('d11', this)"><div class="nav-icon">🏹</div><div class="nav-info"><span class="num">№11-Х</span><span class="name">Маки Харукава</span></div></button></li>
-      
-      <li class="nav-category" style="margin-top: 15px; border-top: 1px solid var(--border); padding-top: 15px;">Служебные записи</li>
-      
-      <li><button class="nav-btn" data-color="#f1c40f" onclick="openDossier('d-tech', this)"><div class="nav-icon">🚧</div><div class="nav-info"><span class="num">T-00</span><span class="name">Тех. работы</span></div></button></li>
-    </ul>
-
-    <div id="backBtnContainer" style="padding: 15px; display: none;">
-      <button class="nav-btn" onclick="showWelcomeScreen()" style="border: 1px dashed var(--border); justify-content: center; color: var(--dim);">
-        <div class="nav-icon" style="font-size: 0.9rem;">↩️</div>
-        <div class="nav-info">
-          <span class="name" style="font-size: 0.8rem;">Вернуться в архив</span>
-        </div>
-      </button>
-    </div>
-
-    <div class="aside-footer">
-      <div class="status"><div class="status-dot"></div> Система активна <span class="hidden-changelog-btn" onclick="toggleChangelog(true)" title="Логи"></span></div>
-      <div>Уровень доступа: S-2<br>Зашифровано: AES-256</div>
-    </div>
-  </aside>
-  <main id="main-content">
-    <header>
   <div class="header-left">
     <div class="header-logo-container" onclick="showMonokuma()"><img src="logo.png" alt="Герб Академии" class="header-logo"></div>
     <div class="header-text">
