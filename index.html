@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Архив личных дел — Пик Надежды</title>
 <link rel="icon" type="image/png" href="favicon.png?v=48" id="dynamic-favicon">
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -26,7 +26,7 @@
   ::-webkit-scrollbar-thumb { background: #3a4553; border: 1px solid #1a2028; }
   ::-webkit-scrollbar-thumb:hover { background: var(--dim); }
 
-  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-mono); line-height: 1.6; height: 100vh; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-mono); line-height: 1.6; height: 100vh; display: flex; flex-direction: column; overflow: hidden; position: relative; -webkit-tap-highlight-color: transparent; }
   
   body::before { content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(5, 6, 8, 0.95); background-image: linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px); background-size: 40px 40px; z-index: -2; pointer-events: none; animation: gridMove 30s linear infinite; }
   @keyframes gridMove { 0% { transform: translate(0, 0); } 100% { transform: translate(-40px, -40px); } }
@@ -247,13 +247,13 @@
   #nyFixer.active { opacity: 1; }
   .ny-fixer-body { position: absolute; top: 14px; font-size: 34px; line-height: 1; filter: drop-shadow(0 0 10px rgba(255,220,120,0.9)); animation: nyFixerBob 1.2s ease-in-out infinite alternate; }
   @keyframes nyFixerBob { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-6px) rotate(4deg); } }
-  .ny-fixer-bubble { position: absolute; top: 46px; background: rgba(10,12,16,0.95); border: 1px solid var(--border, #2a3441); border-left: 3px solid #f1c40f; color: #e8eef4; font-family: "Roboto Mono", monospace; font-size: 0.72rem; letter-spacing: 1px; padding: 6px 12px; border-radius: 4px; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,0.7); opacity: 0; transform: translateY(6px); transition: opacity 0.3s ease, transform 0.3s ease; }
+  .ny-fixer-bubble { position: absolute; top: 46px; background: rgba(10,12,16,0.95); border: 1px solid var(--border, #2a3441); border-left: 3px solid #f1c40f; color: #e8eef4; font-family: "Roboto Mono", monospace; font-size: 0.72rem; letter-spacing: 1px; padding: 6px 12px; border-radius: 4px; white-space: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,0.7); opacity: 0; transform: translateY(6px); transition: opacity 0.3s ease, transform 0.3s ease; max-width: calc(100vw - 20px); overflow: hidden; text-overflow: ellipsis; }
   .ny-fixer-bubble.show { opacity: 1; transform: translateY(0); }
 
   @media (max-width: 800px) { 
     .layout { flex-direction: column; } 
     aside { width: 100%; height: auto; max-height: 180px; border-right: none; border-bottom: 1px solid var(--border); } 
-    .aside-list { display: flex; flex-direction: row; overflow-x: auto; padding: 10px 15px; gap: 10px; white-space: nowrap; } 
+    .aside-list { display: flex; flex-direction: row; overflow-x: auto; padding: 10px 15px; gap: 10px; white-space: nowrap; -webkit-overflow-scrolling: touch; } 
     .aside-list li { margin-bottom: 0; padding: 0; flex-shrink: 0; } 
     .nav-category { display: none; } 
     .nav-btn { padding: 8px 12px; flex-direction: row; gap: 8px; width: auto; background: rgba(255,255,255,0.05); border: 1px solid var(--border); } 
@@ -281,6 +281,34 @@
     #nyGarland, #nyFixer { top: 96px; height: 46px; }
     .ny-fixer-body { font-size: 24px; top: 6px; }
     .ny-fixer-bubble { font-size: 0.62rem; top: 30px; padding: 4px 8px; }
+  }
+
+  @media (max-width: 480px) {
+    header { padding: 12px 15px; }
+    .header-logo-container { width: 44px; height: 44px; }
+    .header-text h1 { font-size: 1.1rem; letter-spacing: 4px; }
+    .header-text p { font-size: 0.6rem; letter-spacing: 2px; }
+    .aside-list { padding: 8px 10px; gap: 8px; }
+    .nav-btn { padding: 6px 10px; font-size: 0.8rem; }
+    .nav-btn .name { font-size: 0.8rem; }
+    .nav-btn .num { font-size: 0.55rem; }
+    .nav-icon { width: 20px; height: 20px; font-size: 0.7rem; }
+    .dossier-header-card { padding: 14px; }
+    .dossier-avatar { width: 80px; height: 80px; }
+    .dossier-title-new { font-size: 1.2rem; letter-spacing: 2px; }
+    .dossier-subtitle { font-size: 0.7rem; }
+    .dossier-quote { font-size: 0.8rem; }
+    .dossier-tag { font-size: 0.6rem; padding: 3px 8px; }
+    .dossier-content-area { padding: 15px; }
+    .block-text, .lore-text { font-size: 0.88rem; line-height: 1.7; }
+    .gear-grid { grid-template-columns: 1fr; }
+    .welcome-title { font-size: 1.4rem; letter-spacing: 4px; margin-bottom: 25px; }
+    .selection-grid { grid-template-columns: 1fr; gap: 12px; padding: 10px; }
+    .select-card { height: 150px; }
+    .card-name { font-size: 0.75rem; padding: 8px 4px; }
+    #nyGarland, #nyFixer { top: 76px; height: 40px; }
+    .ny-fixer-body { font-size: 20px; top: 4px; }
+    .ny-fixer-bubble { font-size: 0.58rem; top: 26px; padding: 3px 6px; max-width: calc(100vw - 16px); }
   }
 </style>
 </head>
@@ -1045,15 +1073,17 @@
   let fixerBusy = false;
   let queue = [];
   let fixerStartSide = 1;
+  let isMobile = window.innerWidth <= 800;
 
   function buildGarland() {
     width = window.innerWidth;
-    height = window.innerWidth <= 800 ? 46 : 70;
+    isMobile = width <= 800;
+    height = isMobile ? 46 : 70;
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
     svg.innerHTML = "";
     bulbs = [];
 
-    const segments = Math.max(6, Math.round(width / 140));
+    const segments = isMobile ? Math.max(4, Math.round(width / 100)) : Math.max(6, Math.round(width / 140));
     const segW = width / segments;
     const sag = height * 0.55;
 
@@ -1074,7 +1104,7 @@
     wire.setAttribute("class", "ny-wire");
     svg.appendChild(wire);
 
-    const bulbCount = Math.max(8, Math.round(width / 46));
+    const bulbCount = isMobile ? Math.max(6, Math.round(width / 38)) : Math.max(8, Math.round(width / 46));
     for (let i = 0; i < bulbCount; i++) {
       const t = i / (bulbCount - 1);
       const x = t * width;
@@ -1089,7 +1119,7 @@
       g.setAttribute("transform", `translate(${x}, ${y})`);
 
       const glow = document.createElementNS(NS, "circle");
-      glow.setAttribute("r", "9");
+      glow.setAttribute("r", isMobile ? "8" : "9");
       glow.setAttribute("cy", "10");
       glow.setAttribute("class", "ny-bulb-glow");
       glow.setAttribute("fill", PALETTE[i % PALETTE.length]);
@@ -1099,8 +1129,8 @@
       const bulb = document.createElementNS(NS, "ellipse");
       bulb.setAttribute("cx", "0");
       bulb.setAttribute("cy", "10");
-      bulb.setAttribute("rx", "4.5");
-      bulb.setAttribute("ry", "6.5");
+      bulb.setAttribute("rx", isMobile ? "5.5" : "4.5");
+      bulb.setAttribute("ry", isMobile ? "7.5" : "6.5");
       bulb.setAttribute("class", "ny-bulb");
       bulb.setAttribute("fill", PALETTE[i % PALETTE.length]);
       bulb.dataset.colorIndex = i % PALETTE.length;
@@ -1158,7 +1188,7 @@
 
   function scheduleRepair() {
     if (repairTimer || fixerBusy) return;
-    repairTimer = setTimeout(() => { repairTimer = null; sendFixer(); }, 6000);
+    repairTimer = setTimeout(() => { repairTimer = null; sendFixer(); }, isMobile ? 4000 : 6000);
   }
 
   function sendFixer() {
@@ -1168,7 +1198,8 @@
     fixerBusy = true;
     const token = ++fixerToken;
     fixerStartSide = Math.random() < 0.5 ? 1 : -1;
-    const startX = fixerStartSide === 1 ? -80 : window.innerWidth + 80;
+    const margin = isMobile ? 60 : 80;
+    const startX = fixerStartSide === 1 ? -margin : window.innerWidth + margin;
     const body = document.createElement("div");
     body.className = "ny-fixer-body";
     body.textContent = "🐻🔧";
@@ -1189,9 +1220,9 @@
     let phase = "travel";
     let phaseStart = performance.now();
     let fromX = startX;
-    const travelSpeed = 1.4;
-    const dwellTime = 1400;
-    const resumeDelay = 250;
+    const travelSpeed = isMobile ? 1.8 : 1.4;
+    const dwellTime = isMobile ? 900 : 1400;
+    const resumeDelay = isMobile ? 180 : 250;
 
     function nextTarget() {
       if (queue.length === 0) return null;
@@ -1264,7 +1295,7 @@
           phaseStart = now;
         }
       } else if (phase === "leave") {
-        const targetX = fixerStartSide === 1 ? window.innerWidth + 100 : -100;
+        const targetX = fixerStartSide === 1 ? window.innerWidth + margin : -margin;
         const dist = targetX - fromX;
         const t = (now - phaseStart) / 1000;
         const x = fromX + Math.sign(dist) * Math.min(Math.abs(dist), travelSpeed * 120 * t);
